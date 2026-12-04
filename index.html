@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080a10">
+<title>Flashlight Pro</title>
+<style>
+:root{--bg:#080a10;--panel:#111521;--panel2:#171d2b;--accent:#ffb52e;--text:#f5f6fa;--muted:#8992a5;--border:rgba(255,255,255,.07);--green:#35d69a;--red:#ff5267}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;padding-bottom:100px}
+button,input{font:inherit}button{cursor:pointer;border:none}
+.app{max-width:520px;margin:auto;padding:22px 18px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{width:45px;height:45px;background:linear-gradient(135deg,#ffca55,#ff8121);color:#17100a;border-radius:15px;display:grid;place-items:center;font-size:24px;box-shadow:0 5px 25px #ff9d2830}
+.brand h1{font-size:19px;font-weight:800}
+.brand p{font-size:11px;color:var(--muted);margin-top:3px}
+.status{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--border);padding:9px 12px;border-radius:30px;font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;background:var(--red);border-radius:50%}
+.dot.active{background:var(--green);box-shadow:0 0 10px var(--green)}
+.section{display:none;animation:appear .25s ease}
+.section.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero{background:radial-gradient(circle at 50% 30%,#ffae2520,transparent 55%),var(--panel);border:1px solid var(--border);border-radius:25px;padding:28px 18px;text-align:center;margin-bottom:18px}
+.hero-label{font-size:12px;color:var(--muted);letter-spacing:2px;font-weight:700}
+.power-wrap{margin:35px auto;display:grid;place-items:center}
+.power-button{width:145px;height:145px;border-radius:50%;background:linear-gradient(145deg,#202838,#111722);border:1px solid #ffffff16;box-shadow:0 15px 35px #0008,inset 0 2px 5px #ffffff12;display:grid;place-items:center;transition:.25s;position:relative}
+.power-button:active{transform:scale(.94)}
+.power-button.on{background:linear-gradient(145deg,#ffd66d,#ff9d24);box-shadow:0 0 55px #ffac3645;color:#17100a}
+.power-symbol{font-size:56px}
+.power-text{font-size:24px;font-weight:800;margin-bottom:7px}
+.power-desc{color:var(--muted);font-size:12px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:19px;padding:18px;margin-bottom:15px}
+.card-title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:750;margin-bottom:16px}
+.card-title small{color:var(--muted);font-size:11px;font-weight:500}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.mode{background:var(--panel2);color:var(--muted);border:1px solid var(--border);border-radius:13px;padding:14px 5px;font-size:11px;font-weight:650;transition:.2s}
+.mode span{display:block;font-size:20px;margin-bottom:7px}
+.mode.selected{color:var(--accent);border-color:#ffb52e80;background:#ffb52e12}
+.slider-info{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:15px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.slider-range{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:10px}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.info-item{background:var(--panel2);padding:15px;border-radius:13px;border:1px solid var(--border);min-width:0}
+.info-item span{display:block;color:var(--muted);font-size:10px;margin-bottom:8px}
+.info-item strong{font-size:13px;overflow-wrap:anywhere}
+.info-item.full{grid-column:span 2}
+.action{width:100%;padding:15px;border-radius:13px;background:linear-gradient(135deg,#ffc44b,#ff8e26);color:#17100a;font-weight:800;font-size:13px;margin-top:12px}
+.action.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--text)}
+.action.danger{background:#ff526719;color:var(--red);border:1px solid #ff526730}
+.action:disabled{opacity:.4;cursor:not-allowed}
+.field{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:12px;color:white;outline:none;padding:14px;margin-top:10px}
+.field:focus{border-color:var(--accent)}
+.hint{font-size:11px;line-height:1.7;color:var(--muted);margin-top:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:520px;margin:auto;background:#10141ef2;backdrop-filter:blur(20px);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(3,1fr);padding:12px 10px calc(12px + env(safe-area-inset-bottom));z-index:10}
+.nav button{color:var(--muted);background:transparent;font-size:11px;padding:7px;font-weight:650}
+.nav button span{display:block;font-size:21px;margin-bottom:5px}
+.nav button.active{color:var(--accent)}
+.toast{position:fixed;bottom:100px;left:50%;transform:translate(-50%,20px);background:#252d3c;color:white;padding:13px 20px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.3s;z-index:100;width:max-content;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.lock-overlay{position:fixed;inset:0;background:#080a10;z-index:1000;display:none;flex-direction:column;justify-content:center;align-items:center;padding:25px}
+.lock-overlay.show{display:flex}
+.lock-icon{font-size:40px;margin-bottom:15px}
+.lock-overlay h2{font-size:22px;margin-bottom:8px}
+.lock-overlay p{font-size:12px;color:var(--muted);margin-bottom:25px}
+.pin-display{display:flex;gap:13px;margin-bottom:30px;flex-wrap:wrap;justify-content:center;max-width:300px}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--accent)}
+.pin-dot.filled{background:var(--accent)}
+.keypad{width:100%;max-width:290px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.key{height:65px;border-radius:16px;background:var(--panel2);color:white;font-size:21px;font-weight:700;border:1px solid var(--border)}
+.key:active{background:#ffb52e30}
+.warning{color:var(--red);font-size:11px;margin-top:12px;text-align:center;min-height:16px}
+@media(max-width:360px){.modes{grid-template-columns:repeat(2,1fr)}.power-button{width:125px;height:125px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="brand-icon">⚡</div>
+    <div><h1>Flashlight Pro</h1><p>SMART TORCH CONTROL</p></div>
+  </div>
+  <div class="status"><div class="dot" id="statusDot"></div><span id="statusText">OFFLINE</span></div>
+</header>
+
+<section class="section active" id="tab-light">
+  <div class="hero">
+    <div class="hero-label">FLASHLIGHT CONTROL</div>
+    <div class="power-wrap">
+      <button class="power-button" id="powerButton" aria-label="Toggle"><span class="power-symbol">ϟ</span></button>
+    </div>
+    <div class="power-text" id="powerText">OFF</div>
+    <div class="power-desc" id="powerDesc">Tekan tombol untuk menyalakan senter</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Mode Kelap-kelip <small id="modeLabel">Continuous</small></div>
+    <div class="modes">
+      <button class="mode selected" data-mode="continuous"><span>🔦</span>Normal</button>
+      <button class="mode" data-mode="slow"><span>🐢</span>Slow</button>
+      <button class="mode" data-mode="normal"><span>⚡</span>Normal Blink</button>
+      <button class="mode" data-mode="fast"><span>💨</span>Fast</button>
+      <button class="mode" data-mode="strobe"><span>🚨</span>Strobe</button>
+      <button class="mode" data-mode="sos"><span>🆘</span>SOS</button>
+      <button class="mode" data-mode="heartbeat"><span>💓</span>Heartbeat</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Kecepatan Kedipan <small id="speedValue">300 ms</small></div>
+    <div class="slider-info"><span>Interval</span><span>Realtime</span></div>
+    <input type="range" id="speedSlider" min="30" max="2000" value="300" step="10">
+    <div class="slider-range"><span>30 ms · Cepat</span><span>2000 ms · Lambat</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Informasi Senter</div>
+    <div class="info-grid">
+      <div class="info-item"><span>Mode</span><strong id="currentMode">Continuous</strong></div>
+      <div class="info-item"><span>Status Kamera</span><strong id="cameraStatus">Belum aktif</strong></div>
+    </div>
+    <p class="hint">Senter membutuhkan browser yang mendukung akses kamera dan torch. Gunakan HTTPS serta berikan izin kamera ketika diminta.</p>
+  </div>
+</section>
+
+<section class="section" id="tab-info">
+  <div class="card">
+    <div class="card-title">Device Information <small>LIVE DATA</small></div>
+    <div class="info-grid">
+      <div class="info-item"><span>Operating System</span><strong id="osInfo">-</strong></div>
+      <div class="info-item"><span>Browser</span><strong id="browserInfo">-</strong></div>
+      <div class="info-item"><span>Screen Resolution</span><strong id="screenInfo">-</strong></div>
+      <div class="info-item"><span>CPU Cores</span><strong id="cpuInfo">-</strong></div>
+      <div class="info-item"><span>Device RAM</span><strong id="ramInfo">-</strong></div>
+      <div class="info-item"><span>Battery</span><strong id="batteryInfo">-</strong></div>
+      <div class="info-item"><span>Network</span><strong id="networkInfo">-</strong></div>
+      <div class="info-item"><span>Touch Support</span><strong id="touchInfo">-</strong></div>
+      <div class="info-item"><span>Secure Context</span><strong id="secureInfo">-</strong></div>
+      <div class="info-item"><span>Camera Permission</span><strong id="permissionInfo">-</strong></div>
+      <div class="info-item full"><span>User Agent</span><strong id="uaInfo">-</strong></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">System Compatibility</div>
+    <div class="info-grid">
+      <div class="info-item"><span>getUserMedia</span><strong id="mediaInfo">-</strong></div>
+      <div class="info-item"><span>Torch Support</span><strong id="torchInfo">-</strong></div>
+    </div>
+    <button class="action secondary" id="refreshInfo">↻ Refresh Information</button>
+  </div>
+</section>
+
+<section class="section" id="tab-lock">
+  <div class="card">
+    <div class="card-title">Security Center <small>PIN PROTECTION</small></div>
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:45px;margin-bottom:12px">🔐</div>
+      <h2 id="pinStatus" style="font-size:18px">PIN Belum Diatur</h2>
+      <p class="hint">Lindungi tampilan Flashlight Pro menggunakan PIN pribadi.</p>
+    </div>
+    <label style="font-size:12px;color:var(--muted)">PIN Baru (4–8 digit)</label>
+    <input class="field" id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan PIN">
+    <input class="field" id="confirmPin" type="password" inputmode="numeric" maxlength="8" placeholder="Konfirmasi PIN">
+    <button class="action" id="savePin">Simpan PIN</button>
+    <button class="action secondary" id="lockNow">🔒 Lock Sekarang</button>
+    <button class="action danger" id="removePin">Hapus PIN</button>
+    <p class="hint">PIN disimpan sebagai hash SHA-256 menggunakan Web Crypto. Penyimpanan localStorage hanya memberikan perlindungan antarmuka lokal, bukan keamanan setingkat enkripsi perangkat.</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Security Status</div>
+    <div class="info-grid">
+      <div class="info-item"><span>PIN Protection</span><strong id="securityStatus">Disabled</strong></div>
+      <div class="info-item"><span>Storage</span><strong>LocalStorage</strong></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<nav class="nav">
+  <button class="active" data-tab="light"><span>🔦</span>Senter</button>
+  <button data-tab="info"><span>📱</span>Info</button>
+  <button data-tab="lock"><span>🔐</span>Lock</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<div class="lock-overlay" id="lockOverlay">
+  <div class="lock-icon">🔐</div>
+  <h2>Flashlight Pro Locked</h2>
+  <p>Masukkan PIN untuk melanjutkan</p>
+  <div class="pin-display" id="pinDisplay"></div>
+  <div class="keypad" id="keypad">
+    <button class="key" data-key="1">1</button>
+    <button class="key" data-key="2">2</button>
+    <button class="key" data-key="3">3</button>
+    <button class="key" data-key="4">4</button>
+    <button class="key" data-key="5">5</button>
+    <button class="key" data-key="6">6</button>
+    <button class="key" data-key="7">7</button>
+    <button class="key" data-key="8">8</button>
+    <button class="key" data-key="9">9</button>
+    <button class="key" data-key="clear">C</button>
+    <button class="key" data-key="0">0</button>
+    <button class="key" data-key="back">⌫</button>
+  </div>
+  <div class="warning" id="pinError"></div>
+</div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const state = {stream:null,track:null,torchSupported:false,torchOn:false,mode:"continuous",speed:300,blinkTimer:null,patternTimer:null,blinking:false,patternIndex:0,pinBuffer:"",toastTimer:null};
+
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+
+document.querySelectorAll(".nav button").forEach(btn=>{btn.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));btn.classList.add("active");$("tab-"+btn.dataset.tab).classList.add("active");});});
+
+const MODE_CONFIG={continuous:{label:"Continuous",type:"static"},slow:{label:"Slow",type:"blink",interval:1000},normal:{label:"Normal Blink",type:"blink",interval:300},fast:{label:"Fast",type:"blink",interval:100},strobe:{label:"Strobe",type:"blink",interval:50},sos:{label:"SOS",type:"pattern",pattern:"sos"},heartbeat:{label:"Heartbeat",type:"pattern",pattern:"heartbeat"}};
+
+function updateUI(){$("powerButton").classList.toggle("on",state.torchOn);$("powerText").textContent=state.torchOn?"ON":"OFF";$("powerDesc").textContent=state.torchOn?"Senter sedang menyala":"Tekan tombol untuk menyalakan senter";$("statusDot").classList.toggle("active",state.torchOn);$("statusText").textContent=state.torchOn?"ACTIVE":"OFFLINE";$("cameraStatus").textContent=state.stream?"Aktif":"Belum aktif";$("currentMode").textContent=MODE_CONFIG[state.mode].label;$("torchInfo").textContent=state.torchSupported?"✅ Support":"❌ Tidak";}
+
+async function setTorch(on){if(!state.track)return false;try{await state.track.applyConstraints({advanced:[{torch:!!on}]});state.torchOn=!!on;updateUI();return true;}catch(e){console.warn("setTorch:",e);return false;}}
+
+async function startCamera(){if(state.stream)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Browser tidak mendukung kamera.");if(!window.isSecureContext)throw new Error("HTTPS diperlukan untuk akses kamera.");const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}}});const track=stream.getVideoTracks()[0];const caps=track.getCapabilities?track.getCapabilities():{};if(!caps.torch){stream.getTracks().forEach(t=>t.stop());throw new Error("Perangkat tidak mendukung torch API.");}state.stream=stream;state.track=track;state.torchSupported=true;updateUI();return true;}
+
+const SOS_PATTERN=[{on:1,d:200},{on:0,d:200},{on:1,d:200},{on:0,d:200},{on:1,d:200},{on:0,d:200},{on:1,d:600},{on:0,d:200},{on:1,d:600},{on:0,d:200},{on:1,d:600},{on:0,d:200},{on:1,d:200},{on:0,d:200},{on:1,d:200},{on:0,d:200},{on:1,d:200},{on:0,d:1200}];
+const HEARTBEAT_PATTERN=[{on:1,d:100},{on:0,d:150},{on:1,d:150},{on:0,d:800}];
+
+async function blinkTick(){if(!state.blinking)return;await setTorch(!state.torchOn);if(!state.blinking)return;state.blinkTimer=setTimeout(blinkTick,state.speed);}
+
+async function patternTick(){if(!state.blinking)return;const cfg=MODE_CONFIG[state.mode];let pattern;if(cfg.pattern==="sos")pattern=SOS_PATTERN;else if(cfg.pattern==="heartbeat")pattern=HEARTBEAT_PATTERN;else return;const step=pattern[state.patternIndex%pattern.length];await setTorch(!!step.on);state.patternIndex++;if(!state.blinking)return;state.patternTimer=setTimeout(patternTick,step.d);}
+
+function stopBlink(){state.blinking=false;if(state.blinkTimer){clearTimeout(state.blinkTimer);state.blinkTimer=null;}if(state.patternTimer){clearTimeout(state.patternTimer);state.patternTimer=null;}state.patternIndex=0;if(state.torchOn)setTorch(false);}
+
+function restartBlinkTimer(){if(state.blinkTimer)clearTimeout(state.blinkTimer);state.blinkTimer=setTimeout(blinkTick,state.speed);}
+
+async function startBlink(){if(!state.track){try{await startCamera();}catch(e){toast("❌ "+e.message);return;}}const cfg=MODE_CONFIG[state.mode];stopBlink();state.blinking=true;state.patternIndex=0;if(cfg.type==="static"){state.blinking=false;await setTorch(true);return;}if(cfg.type==="pattern"){patternTick();}else{await setTorch(true);state.blinkTimer=setTimeout(blinkTick,state.speed);}}
+
+$("powerButton").addEventListener("click",async()=>{try{if(state.blinking){stopBlink();updateUI();return;}if(state.torchOn){await setTorch(false);return;}if(!state.stream){toast("Menyiapkan kamera...");await startCamera();}await startBlink();}catch(e){toast("❌ "+e.message);}});
+
+document.querySelectorAll(".mode").forEach(btn=>{btn.addEventListener("click",()=>{document.querySelectorAll(".mode").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");state.mode=btn.dataset.mode;$("modeLabel").textContent=MODE_CONFIG[state.mode].label;updateUI();if(state.blinking){stopBlink();startBlink();}});});
+
+$("speedSlider").addEventListener("input",e=>{const v=parseInt(e.target.value,10);state.speed=v;$("speedValue").textContent=v+" ms";if(state.blinking&&MODE_CONFIG[state.mode].type==="blink")restartBlinkTimer();});
+
+function parseOS(ua){if(/Android/i.test(ua)){const m=ua.match(/Android\s([\d.]+)/);return "Android "+(m?m[1]:"");}if(/iPhone|iPad|iPod/i.test(ua)){const m=ua.match(/OS\s([\d_]+)/);return "iOS "+(m?m[1].replace(/_/g,"."):"");}if(/Windows NT/i.test(ua))return "Windows";if(/Mac OS X/i.test(ua))return "macOS";if(/Linux/i.test(ua))return "Linux";return "Unknown";}
+function parseBrowser(ua){if(/Edg\//i.test(ua))return "Edge";if(/SamsungBrowser/i.test(ua))return "Samsung Internet";if(/Firefox\//i.test(ua))return "Firefox";if(/Chrome\//i.test(ua)&&!/Chromium/i.test(ua))return "Chrome";if(/Safari\//i.test(ua)&&!/Chrome/i.test(ua))return "Safari";return "Unknown";}
+
+async function loadDeviceInfo(){const ua=navigator.userAgent;$("osInfo").textContent=parseOS(ua);$("browserInfo").textContent=parseBrowser(ua);$("screenInfo").textContent=screen.width+" × "+screen.height;$("cpuInfo").textContent=(navigator.hardwareConcurrency||"?")+" cores";$("ramInfo").textContent=navigator.deviceMemory?navigator.deviceMemory+" GB":"Tidak tersedia";$("networkInfo").textContent=(navigator.connection&&navigator.connection.effectiveType)?navigator.connection.effectiveType.toUpperCase():(navigator.onLine?"Online":"Offline");$("touchInfo").textContent=("ontouchstart" in window)?"Ya":"Tidak";$("secureInfo").textContent=window.isSecureContext?"✅ Yes":"❌ No";$("uaInfo").textContent=ua;$("mediaInfo").textContent=(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)?"✅ Ada":"❌ Tidak";if(navigator.getBattery){try{const bat=await navigator.getBattery();$("batteryInfo").textContent=Math.round(bat.level*100)+"%"+(bat.charging?" ⚡":"");}catch(e){$("batteryInfo").textContent="Tidak tersedia";}}else $("batteryInfo").textContent="Tidak tersedia";if(navigator.permissions&&navigator.permissions.query){try{const p=await navigator.permissions.query({name:"camera"});$("permissionInfo").textContent=p.state;}catch(e){$("permissionInfo").textContent="Tidak tersedia";}}else $("permissionInfo").textContent="Tidak tersedia";$("torchInfo").textContent=state.torchSupported?"✅ Support":"❌ Tidak";}
+
+$("refreshInfo").addEventListener("click",()=>{loadDeviceInfo();toast("✅ Info di-refresh");});
+
+const PIN_KEY="flashlight_pro_pin_hash";const PIN_LEN_KEY="flashlight_pro_pin_len";
+async function sha256(str){const buf=new TextEncoder().encode(str);const hash=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("");}
+function getPinHash(){try{return localStorage.getItem(PIN_KEY);}catch(e){return null;}}
+function getPinLen(){try{return parseInt(localStorage.getItem(PIN_LEN_KEY),10)||0;}catch(e){return 0;}}
+
+function updatePinStatus(){if(getPinHash()){$("pinStatus").textContent="PIN Sudah Diatur";$("securityStatus").textContent="Enabled";$("lockNow").disabled=false;}else{$("pinStatus").textContent="PIN Belum Diatur";$("securityStatus").textContent="Disabled";$("lockNow").disabled=true;}}
+
+$("savePin").addEventListener("click",async()=>{const p1=$("newPin").value.trim();const p2=$("confirmPin").value.trim();if(p1.length<4)return toast("❌ PIN minimal 4 digit");if(!/^\d+$/.test(p1))return toast("❌ PIN harus angka");if(p1!==p2)return toast("❌ Konfirmasi tidak cocok");try{const hash=await sha256(p1);localStorage.setItem(PIN_KEY,hash);localStorage.setItem(PIN_LEN_KEY,String(p1.length));$("newPin").value="";$("confirmPin").value="";updatePinStatus();toast("✅ PIN tersimpan");}catch(e){toast("❌ Gagal menyimpan PIN");}});
+
+$("removePin").addEventListener("click",()=>{if(!confirm("Hapus PIN?"))return;localStorage.removeItem(PIN_KEY);localStorage.removeItem(PIN_LEN_KEY);updatePinStatus();toast("🗑️ PIN dihapus");});
+
+function renderPinDots(){const box=$("pinDisplay");const len=getPinLen()||4;while(box.children.length<len){const d=document.createElement("div");d.className="pin-dot";box.appendChild(d);}while(box.children.length>len)box.removeChild(box.lastChild);Array.from(box.children).forEach((d,i)=>d.classList.toggle("filled",i<state.pinBuffer.length));}
+
+function showLock(){if(!getPinHash())return toast("Set PIN dulu");state.pinBuffer="";$("pinError").textContent="";renderPinDots();$("lockOverlay").classList.add("show");}
+function hideLock(){$("lockOverlay").classList.remove("show");state.pinBuffer="";$("pinError").textContent="";}
+async function checkPin(){const hash=getPinHash();if(!hash)return;const inputHash=await sha256(state.pinBuffer);if(inputHash===hash){hideLock();toast("🔓 Terbuka");}else{state.pinBuffer="";renderPinDots();$("pinError").textContent="❌ PIN salah, coba lagi";}}
+
+$("lockNow").addEventListener("click",showLock);
+$("keypad").addEventListener("click",e=>{const btn=e.target.closest(".key");if(!btn)return;const k=btn.dataset.key;if(k==="clear"){state.pinBuffer="";renderPinDots();return;}if(k==="back"){state.pinBuffer=state.pinBuffer.slice(0,-1);renderPinDots();return;}if(state.pinBuffer.length<getPinLen())state.pinBuffer+=k;renderPinDots();if(state.pinBuffer.length===getPinLen())setTimeout(checkPin,150);});
+
+window.addEventListener("pagehide",()=>{if(state.stream)state.stream.getTracks().forEach(t=>t.stop());});
+window.addEventListener("beforeunload",()=>{if(state.stream)state.stream.getTracks().forEach(t=>t.stop());});
+
+(async function init(){await loadDeviceInfo();updatePinStatus();})();
+</script>
+</body>
+</html>
